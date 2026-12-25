@@ -1,0 +1,14 @@
+{
+  "pet": { "name": "小洞" },
+  "training": {
+    "contractSeconds": 3,
+    "relaxSeconds": 3,
+    "reps": 10,
+    "followRhythm": true
+  },
+  "music": {
+    "defaultBpm": 100,
+    "volume": 0.8,
+    "autoDetect": true
+  }
+}

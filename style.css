@@ -1,0 +1,876 @@
+/* 颜色和尺寸集中放在这里。做透明窗口时，去掉 body 的背景即可。 */
+:root {
+  --ink: #4d3127;
+  --soft-ink: #76574a;
+  --muted: #987e6e;
+  --accent: #fc694c;
+  --paper: #fffaf2;
+  --line: #f0e4d6;
+  --pet-height: clamp(255px, 39vh, 380px);
+  --page-pad: clamp(24px, 5vw, 86px);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse 59% 64% at 50% 44%, #fffdf8 5%, #fff9ef 66%, #fff6e9);
+}
+button, input { color: inherit; font: inherit; cursor: pointer; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transition: transform .16s, background-color .16s, box-shadow .16s;
+  user-select: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+button:active:not(:disabled) { transform: scale(.965); }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid #bd632f;
+  outline-offset: 5px;
+}
+.symbols { position: absolute; width: 0; height: 0; }
+.icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* 页头与打卡记录 */
+.topbar, .brand, .records, .records span, .privacy { display: flex; align-items: center; }
+.topbar {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: clamp(20px, 3.4vh, 38px) var(--page-pad) 12px;
+  gap: 30px;
+  font-size: 14px;
+  color: var(--soft-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.brand {
+  margin: 0 auto 0 0;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: .03em;
+}
+.brand .icon {
+  width: 39px;
+  height: 39px;
+  color: var(--accent);
+  transform: rotate(-12deg);
+  margin-right: 10px;
+}
+.brand-sub {
+  padding: 2px 0 2px 13px;
+  margin-left: 13px;
+  border-left: 1px solid #dfcaba;
+  color: #8b6b58;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.records { gap: 26px; }
+.records span { gap: 5px; }
+.records b { color: var(--ink); font-size: 16px; }
+.records .icon { color: var(--accent); font-size: 19px; margin-right: 2px; }
+.privacy { border-left: 1px solid #eadbca; padding-left: 26px; cursor: pointer; gap: 8px; }
+.privacy .icon { font-size: 18px; }
+.privacy input {
+  appearance: none;
+  margin: 0 0 0 3px;
+  width: 40px;
+  height: 23px;
+  background: #decebf;
+  border-radius: 15px;
+  padding: 3px;
+}
+.privacy input::before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #8d674633;
+  transition: transform .2s;
+}
+.privacy input:checked { background: var(--accent); }
+.privacy input:checked::before { transform: translateX(17px); }
+
+/* 舞台不需要任何图片文件，SVG 会等比缩放。 */
+main, .stage, .training, .readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+main {
+  flex: 1;
+  justify-content: center;
+  padding: 16px 16px clamp(24px, 4.4vh, 64px);
+}
+.stage { width: 100%; }
+.bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #fffefa;
+  border: 1.5px solid #f2dfcc;
+  border-radius: 28px;
+  box-shadow: 0 5px 12px #bb753413;
+  font-size: 18px;
+  height: 52px;
+  padding: 0 23px;
+  color: #644130;
+  letter-spacing: .04em;
+  font-weight: 600;
+  margin-bottom: clamp(26px, 3.6vh, 38px);
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: #fffefa;
+  border: solid #f2dfcc;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateX(-50%) rotate(45deg);
+  border-bottom-right-radius: 4px;
+}
+.bubble .icon { font-size: 22px; color: #ff8068; }
+.pet { height: min(var(--pet-height), 68vw); }
+.art { display: block; overflow: visible; height: 100%; max-width: 100%; }
+
+/* SVG 里给每个关节设置一个固定支点，姿势变化时就会绕着支点转动。 */
+.rim { stroke: white; stroke-width: 13; fill: white; }
+.groove, .jump { transform-origin: 260px 325px; }
+.breath { transform-origin: 128px 325px; }
+.body { transform-origin: 128px 295px; }
+.head { transform-origin: 128px 206px; }
+.hair { transform-origin: 126px 47px; }
+.eyes { transform-origin: 132px 106px; }
+.shadow { transform-origin: 260px 324px; }
+.leg { transform-origin: 104px 283px; transform: var(--leg-pose, none); }
+.arm { transform-origin: 89px 214px; transform: var(--arm-pose, none); }
+.head, .body, .hair, .leg, .arm, .shadow {
+  transition: transform .46s cubic-bezier(.32, 1.2, .55, 1);
+}
+.groove {
+  /* app.js 把每一拍的位移和转角传过来。 */
+  transform: translateY(var(--lift, 0px)) rotate(var(--sway, 0deg));
+}
+.breath { animation: breathe 3.6s ease-in-out infinite; }
+.eyes { animation: blink 6.7s infinite; }
+.sleepy-eyes, .happy-eyes, .smile { display: none; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(.997, 1.016); }
+}
+@keyframes blink {
+  0%, 37%, 41%, 86%, 90%, 100% { transform: scaleY(1); }
+  39%, 88% { transform: scaleY(.09); }
+}
+
+/* 收紧时踮脚伸展、张开双臂、头发竖起来。放松时屈腿坐下，垂下眼睑。 */
+.contract {
+  --arm-pose: rotate(66deg) scaleY(1.28);
+  --leg-pose: translateY(-6px) scaleY(1.16);
+}
+.contract .head { transform: translateY(-26px); }
+.contract .body { transform: translateY(-7px) scale(.97, 1.19); }
+.contract .hair { transform: scale(.93, 1.24); }
+.contract .shadow { transform: scaleX(.8); }
+.relax {
+  --arm-pose: rotate(19deg);
+  --leg-pose: translate(-8px, 20px) rotate(63deg);
+}
+.relax .head { transform: translateY(48px) rotate(-4deg); }
+.relax .body { transform: translateY(23px) scale(1.04, .76); }
+.relax .hair { transform: scaleY(.77); }
+.relax .shadow { transform: scaleX(1.22); }
+.relax .eyes, .happy .eyes, .happy .lips { display: none; }
+.relax .sleepy-eyes, .happy .happy-eyes, .happy .smile { display: block; }
+.happy { --arm-pose: rotate(55deg); }
+.happy .jump { animation: jump .87s ease-in-out both; }
+.happy .shadow { animation: jump-shadow .87s ease-in-out; }
+@keyframes jump {
+  0%, 100% { transform: none; }
+  18%, 78% { transform: scale(1.05, .92); }
+  46% { transform: translateY(-35px) rotate(-5deg); }
+}
+@keyframes jump-shadow { 46% { opacity: .13; transform: scaleX(.7); } }
+.paused .pet * { animation-play-state: paused; }
+
+/* 训练方案、数字倒计时、进度和控制 */
+.training { width: 100%; margin-top: clamp(10px, 1.8vh, 20px); }
+.readout { width: min(100%, 356px); height: 74px; }
+.plan, .plan span, .badge, .actions, .status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.plan { height: 44px; font-size: 16px; font-weight: 500; color: var(--soft-ink); }
+.plan span { gap: 5px; line-height: 1; white-space: nowrap; }
+.plan span + span::before {
+  content: "";
+  width: 1px;
+  height: 16px;
+  background: #e8d6c5;
+  margin: 0 14px 0 19px;
+}
+.plan b { color: var(--ink); font-size: 18px; }
+.badge {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  margin-right: 2px;
+  font-size: 16px;
+}
+.badge .icon { stroke-width: 2.6; }
+.up { color: #f57947; background: #ffe5d4; }
+.down { color: #4b9c87; background: #d7f1e9; }
+.loop { color: #db9021; background: #ffedc9; font-size: 14px; }
+.status { font-size: 30px; line-height: 40px; gap: 15px; }
+#remaining:empty { display: none; }
+#action { font-weight: 800; letter-spacing: .06em; }
+#remaining { font-size: 23px; color: var(--soft-ink); font-weight: 600; }
+[data-phase="contract"] #action { color: #e25b31; }
+[data-phase="relax"] #action { color: #308771; }
+progress {
+  margin-top: 8px;
+  appearance: none;
+  border: none;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  background: #eee1d1;
+  border-radius: 8px;
+}
+progress::-webkit-progress-bar { background: #eee1d1; }
+progress::-webkit-progress-value { border-radius: 8px; background: var(--accent); }
+progress::-moz-progress-bar { border-radius: 8px; background: var(--accent); }
+.actions { gap: 16px; }
+.actions button {
+  height: 62px;
+  border-radius: 40px;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: .06em;
+}
+.actions .icon { font-size: 21px; }
+.primary {
+  background: linear-gradient(175deg, #ff845e, #f85839);
+  color: white;
+  box-shadow: 0 4px 0 #ec5f3a, 0 11px 23px #fd794137, inset 0 2px 0 #ffffff38;
+}
+#start { width: min(264px, 80vw); }
+#pause { width: min(171px, 45vw); }
+#end {
+  width: min(128px, 38vw);
+  color: var(--soft-ink);
+  background: #fffefa;
+  border: 1px solid #ebdac8;
+  box-shadow: 0 3px 0 #ebdac8;
+}
+.actions button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.025); }
+.actions button:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+
+/* 音乐控制条。每一块都可以独立调整布局。 */
+.player, .track, .tempo, .volume, .tile { display: flex; align-items: center; }
+.player {
+  width: min(786px, 100%);
+  justify-content: center;
+  padding: 22px 26px;
+  margin-top: clamp(38px, 7.4vh, 92px);
+  border: 1px solid #f3e5d6;
+  border-radius: 26px;
+  gap: clamp(16px, 2.2vw, 32px);
+  background: #fffefa;
+  box-shadow: 0 9px 28px #af763316, 0 2px 4px #9d652508;
+}
+.track { flex: 1; justify-content: space-between; gap: 15px; min-width: 0; }
+#choose { text-align: left; gap: 13px; min-width: 0; border-radius: 14px; }
+.tile {
+  flex: none;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  font-size: 26px;
+  color: var(--accent);
+  background: #ffebdd;
+  border-radius: 15px;
+}
+.track-info { min-width: 0; }
+.track-info > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#filename { font-size: 16px; font-weight: 650; }
+#fileHint { font-size: 13px; color: var(--muted); margin-top: 2px; }
+#choose:enabled:hover #filename { color: #e65b35; }
+.listen {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--accent);
+  font-size: 17px;
+}
+.listen:disabled { color: #b8a596; background: #f6efe6; }
+.tempo, .volume { position: relative; padding-left: clamp(16px, 2.2vw, 32px); }
+.tempo::before, .volume::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 40px;
+  width: 1px;
+  background: var(--line);
+}
+.tempo { gap: clamp(14px, 1.5vw, 24px); }
+.speed { font-size: 13px; color: var(--muted); font-weight: 600; }
+.speed b { color: var(--ink); font-weight: 700; font-size: 24px; }
+#tap {
+  width: 116px;
+  height: 42px;
+  border-radius: 14px;
+  color: #e9663f;
+  background: #ffede2;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px;
+}
+#tap .icon { font-size: 19px; }
+#tap:enabled:hover { background: #ffe1cf; }
+#tap:disabled { opacity: .55; }
+#tap.tapping { color: white; background: var(--accent); }
+.volume { gap: 11px; }
+#mute { height: 42px; color: #805f4e; font-size: 22px; }
+#volume {
+  appearance: none;
+  width: clamp(76px, 8vw, 106px);
+  border-radius: 8px;
+  height: 6px;
+  margin: 12px 0;
+  background: linear-gradient(to right, var(--accent) var(--level), #f1e4d6 var(--level));
+}
+#volume::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#volume::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#notice { max-width: 95%; font-size: 14px; color: #ab431e; text-align: center; }
+
+/* 适配较矮的电脑屏幕和手机 */
+@media (max-height: 872px) {
+  :root { --pet-height: clamp(225px, 38vh, 338px); }
+  main { padding-top: 10px; padding-bottom: 22px; }
+  .topbar { padding-top: 18px; }
+  .readout { height: 65px; }
+  .bubble { height: 45px; }
+  .actions button { height: 54px; }
+  .player { margin-top: clamp(30px, 5.6vh, 50px); padding-block: 16px; }
+}
+@media (max-width: 870px) {
+  :root { --page-pad: 24px; }
+  .topbar, .records { gap: 18px; }
+  .privacy { padding-left: 18px; }
+  .player { padding-inline: 18px; }
+}
+@media (max-width: 720px) {
+  .topbar { flex-wrap: wrap; gap: 15px; padding: 17px 20px 4px; }
+  .brand { font-size: 21px; }
+  .brand .icon { width: 32px; height: 32px; margin-right: 6px; }
+  .brand-sub { font-size: 14px; margin-left: 9px; padding-left: 9px; }
+  .records { order: 1; width: 100%; justify-content: center; font-size: 13px; }
+  .records .icon { font-size: 17px; }
+  .records b { font-size: 14px; }
+  .privacy { border: 0; padding: 0; gap: 5px; font-size: 13px; }
+  .privacy .icon { display: none; }
+  .bubble { font-size: 16px; height: 43px; margin-bottom: 23px; }
+  main { padding-block: 25px; }
+  .readout { height: 64px; }
+  .pet { height: min(32vh, 64vw); }
+  .training { margin-top: 10px; }
+  .plan { font-size: 14px; }
+  .plan b { font-size: 16px; }
+  .plan span { gap: 3px; }
+  .plan span + span::before { margin: 0 8px 0 11px; }
+  .actions button { font-size: 17px; height: 54px; }
+  #start { width: 228px; }
+  .player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    width: min(100%, 430px);
+    padding: 15px 18px;
+    margin-top: 34px;
+    gap: 13px 18px;
+    border-radius: 22px;
+  }
+  .track { grid-column: 1 / -1; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+  .tile { width: 44px; height: 44px; }
+  #filename { font-size: 15px; }
+  .tempo { padding-left: 0; gap: 12px; }
+  .tempo::before { display: none; }
+  .speed { font-size: 11px; }
+  .speed b { font-size: 20px; }
+  #tap { width: 96px; font-size: 13px; gap: 4px; height: 36px; border-radius: 11px; }
+  #tap .icon { font-size: 17px; }
+  .volume { padding-left: 15px; gap: 8px; }
+  .volume::before { height: 24px; }
+  #mute { height: 36px; font-size: 19px; }
+  #volume { width: 100%; min-width: 0; }
+}
+@media (max-width: 370px) {
+  .topbar { padding-inline: 13px; }
+  .brand-sub { display: none; }
+  .plan { font-size: 13px; }
+  .plan b { font-size: 14px; }
+  .plan span { gap: 2px; }
+  .plan span + span::before { margin: 0 4px 0 7px; }
+  .badge { width: 19px; height: 19px; }
+  .player { gap: 12px; padding-inline: 14px; }
+  #tap { width: 76px; }
+  #tap .icon { display: none; }
+}
+@media (max-width: 345px) {
+  .plan .badge { display: none; }
+}
+
+@media (max-width: 720px) and (max-height: 745px) {
+  .topbar { padding-top: 10px; gap: 8px; }
+  .pet { height: min(30vh, 63vw); }
+  main { padding-block: 10px 16px; }
+  .training { margin-top: 4px; }
+  .actions button { height: 48px; }
+  .player { margin-top: 24px; padding-block: 10px; gap: 8px 16px; }
+  .track { padding-bottom: 8px; }
+}
+@media (min-width: 721px) and (max-height: 708px) {
+  .topbar { padding-top: 12px; padding-bottom: 4px; }
+  .player { margin-top: 26px; padding-block: 10px; }
+  .training { margin-top: 6px; }
+  .pet { height: max(195px, 35vh); }
+}
+
+/* 隐私模式：只显示人物和进度。鼠标移动、触屏或键盘操作时才显示图标。 */
+.private .brand, .private .records, .private .privacy span, .private .player,
+.private .bubble, .private .decor, .private #plan, .private #status,
+.private .actions span, .private #notice { display: none; }
+.private .topbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  padding: 22px;
+  z-index: 1;
+}
+.private .privacy { padding: 0; border: none; }
+.private .privacy .icon { display: block; }
+.private main { padding: 68px 16px; }
+.private .readout { width: min(240px, 64vw); height: auto; }
+.private progress { height: 6px; }
+.private .training { position: relative; }
+.private .actions { position: absolute; top: 32px; }
+.private .actions button { width: 44px !important; height: 44px; box-shadow: none; }
+.private .topbar, .private .actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.private.controls-visible .topbar, .private.controls-visible .actions,
+.private:has(:focus-visible) .topbar, .private:has(:focus-visible) .actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 用户在系统里选择减少动态效果时，仍可通过姿势分辨动作。 */
+@media (prefers-reduced-motion: reduce) {
+  .pet * { animation: none !important; transition: none; }
+  .groove { transform: none; }
+}
+
+/* 原生 dialog 会管理焦点和 Esc 键。搜索框与底部提示保持可见，歌曲列表单独滚动。 */
+#library {
+  width: min(520px, calc(100vw - 28px));
+  max-height: min(690px, 88svh);
+  color: var(--ink);
+  background: #fffdf8;
+  padding: 24px;
+  border: 1px solid #f5e5d7;
+  border-radius: 26px;
+  box-shadow: 0 20px 80px #59361f28;
+}
+#library[open] { display: flex; flex-direction: column; }
+#library::backdrop { background: #4a2e203b; backdrop-filter: blur(5px); }
+.library-head, #searchForm, .search-field, .song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.library-head h2 { margin: 0 auto 0 0; font-size: 22px; }
+#closeLibrary {
+  background: #f7eee5;
+  color: var(--soft-ink);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+#noMusic { font-size: 14px; color: var(--soft-ink); }
+#searchForm { padding: 20px 0 14px; gap: 10px; }
+.search-field {
+  flex: 1;
+  min-width: 0;
+  height: 45px;
+  border-radius: 14px;
+  padding: 0 13px;
+  border: 1px solid #e6d7c9;
+  background: white;
+  color: var(--muted);
+  font-size: 19px;
+  gap: 9px;
+}
+.search-field:focus-within { border-color: #fc855e; box-shadow: 0 0 0 3px #ff815919; }
+#query {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: none;
+  border: none;
+  outline: none;
+  padding: 0;
+  font-size: 16px;
+  cursor: text;
+}
+#search {
+  height: 45px;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #e85b37;
+  color: white;
+}
+#search:disabled { opacity: .6; }
+.library-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; }
+.library-body :focus-visible { outline-offset: 1px; }
+/* 点按风格即可筛选，避免要求用户记住英文曲名。 */
+.genres, .library-footer { display: flex; align-items: center; gap: 8px; }
+.genres { flex-wrap: wrap; padding: 2px 0 8px; }
+.genres button {
+  padding: 6px 15px;
+  border-radius: 20px;
+  background: #f8efe6;
+  font-size: 14px;
+  color: var(--soft-ink);
+  font-weight: 550;
+}
+.genres button[aria-pressed="true"] { background: #ffe1cf; color: #b64221; }
+.library-body h3 {
+  margin: 14px 0 3px;
+  font-weight: 600;
+  color: var(--soft-ink);
+  font-size: 14px;
+}
+.library-body small, #searchStatus, .library-footer {
+  font-size: 13px;
+  color: #866859;
+}
+#searchStatus { margin: 5px 0; }
+#searchStatus:empty { display: none; }
+.song { padding: 11px 0; gap: 10px; }
+.song + .song { border-top: 1px solid var(--line); }
+.song > span { flex: 1; min-width: 0; }
+.song strong, .song small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.song strong { font-size: 15px; font-weight: 600; }
+.song button {
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 12px;
+  color: #b64221;
+  background: #ffede2;
+}
+.genres button:hover, .song button:hover { background: #ffe5d5; }
+.library-footer {
+  margin-top: 15px;
+  padding-top: 16px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+#import, #showMore { font-size: 14px; font-weight: 600; color: #b64221; gap: 5px; }
+#import .icon { font-size: 18px; }
+#showMore { width: 100%; padding: 12px; }
+#showMore:hover, #import:hover, #noMusic:hover { text-decoration: underline; }
+#start:disabled { opacity: .7; }
+@media (max-width: 520px) {
+  #library { padding: 17px; }
+  .library-head h2 { font-size: 19px; }
+  #search { padding-inline: 12px; font-size: 14px; }
+  .genres { gap: 5px; }
+  .genres button { flex: 1; font-size: 13px; padding-inline: 4px; }
+  .song { gap: 7px; }
+  .song button { padding: 8px 13px; }
+  .search-field { padding-inline: 8px; gap: 5px; }
+  .library-footer { font-size: 12px; }
+}
+@media (max-width: 350px) {
+  .library-footer span { display: none; }
+  .genres button { flex-basis: 28%; }
+}
+
+/* 跟拍与固定训练共用一套播放器、人物和按钮。只有跟拍训练进行中才占用右侧轨道。 */
+.workout { width: 100%; }
+.mode { text-align: center; }
+.mode > div {
+  display: inline-flex;
+  padding: 4px;
+  background: #f5eadf;
+  border-radius: 30px;
+}
+.mode button {
+  padding: 7px 20px;
+  color: var(--soft-ink);
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 26px;
+  line-height: 1.4;
+}
+.mode button[aria-pressed="true"] {
+  background: #fffcf7;
+  color: #d54e2a;
+  box-shadow: 0 2px 5px #98694b21;
+}
+.mode small { display: block; color: var(--soft-ink); font-size: 13px; margin-top: 5px; }
+body:not(.private) .readout:has(.mode:not([hidden])) { height: 90px; }
+.speed { position: relative; min-width: 5.8em; white-space: nowrap; text-align: center; }
+#beatLights {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 100%;
+}
+#beatLights i { height: 5px; flex: 1; background: #f0dfd1; border-radius: 8px; }
+#beatLights i.on { background: var(--accent); box-shadow: 0 0 6px #fb814d54; }
+#beatLights:not(.playing) { visibility: hidden; }
+
+/* 落拍时脚底保持在原处，头和手向下点，星星同时亮起。
+   rotate、translate 和 scale 独立于上面控制收紧/放松的 transform。 */
+.pet .head { translate: 0 var(--nod, 0px); }
+.pet .arm { rotate: var(--swing, 0deg); }
+.shirt-star { transform-origin: 126px 253px; scale: var(--star-size, 1); }
+.pet.strike .shirt-star { fill: #fff7b0; }
+
+body.with-rail:not(.private) .workout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 19vw, 242px);
+  grid-template-rows: auto auto;
+  column-gap: clamp(20px, 4vw, 54px);
+  width: min(800px, 100%);
+}
+.with-rail .stage, .with-rail .training { grid-column: 1; }
+.with-rail .training { margin-top: 12px; }
+.with-rail #remaining { min-width: 4em; text-align: left; }
+.with-rail .status { min-height: 40px; }
+.with-rail:not(.private) .readout { height: 78px; }
+.with-rail .head, .with-rail .body, .with-rail .leg,
+.with-rail .hair, .with-rail .arm { transition-duration: .16s; }
+
+#beatRail {
+  --lane-color: #fa754e;
+  --hit: 89%;
+  --cap: 32px;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-height: 0;
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: 16px;
+  padding: 19px 17px 16px;
+  background: #fffefa;
+  border: 1px solid #f1e0cf;
+  border-radius: 27px;
+  box-shadow: 0 7px 24px #b9773914;
+}
+.rail-heading, .rail-heading span, .rail-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rail-heading { font-size: 17px; font-weight: 700; }
+.rail-heading span { gap: 7px; }
+.rail-heading .icon { color: var(--accent); }
+.rail-heading time { color: var(--soft-ink); }
+.runway {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff6eb, #fff0de);
+  flex: 1;
+}
+.runway::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 11%;
+  background: linear-gradient(#fff6eb, transparent);
+}
+#fallingNotes {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--hit)) 0;
+  overflow: visible;
+}
+.rail-tick {
+  position: absolute;
+  left: 9%;
+  width: 82%;
+  height: 1px;
+  background: #e7cdaf;
+}
+.rail-tick::before {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 100%;
+  background: #dcb996;
+  top: -2px;
+  left: -2px;
+}
+.cue {
+  --note: #fc7749;
+  position: absolute;
+  z-index: 1;
+  width: 74%;
+  left: 13%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.cue.quick { --note: #f6ac33; }
+.cue.hold { --note: #e9677c; }
+.cue::before {
+  content: "";
+  position: absolute;
+  inset: 0 8%;
+  border-radius: 12px;
+  background: linear-gradient(transparent, var(--note));
+  opacity: .35;
+  border: 1px solid var(--note);
+}
+.cue span {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  height: var(--cap);
+  line-height: var(--cap);
+  border-radius: var(--cap);
+  color: #54271c;
+  background: var(--note);
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: inset 0 2px 1px #ffffff45, 0 3px 6px #ad61251c;
+  transform: translateY(50%);
+}
+.cue.active { z-index: 2; }
+.cue.active span {
+  background: white;
+  box-shadow: 0 0 0 3px var(--note), 0 0 16px var(--note);
+}
+.hit-line {
+  position: absolute;
+  top: var(--hit);
+  width: 100%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--lane-color);
+  border-radius: 2px;
+}
+.hit-line::before, .hit-line::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--lane-color);
+  position: absolute;
+  top: -3px;
+  transform: rotate(45deg);
+}
+.hit-line::before { left: 2px; }
+.hit-line::after { right: 2px; }
+#beatRail.strike .hit-line { box-shadow: 0 0 10px 2px #ff8b4fcc; }
+.rail-key { font-size: 13px; font-weight: 600; color: #be4e2a; padding-inline: 4px; }
+.rail-key span:last-child { color: #31816b; }
+.private #beatRail, .private .mode { display: none; }
+.private .training { margin-top: 12px; }
+@media (max-width: 720px) {
+  body.with-rail:not(.private) .workout {
+    grid-template-columns: minmax(0, 1fr) clamp(105px, 31vw, 160px);
+    column-gap: 8px;
+  }
+  #beatRail {
+    grid-row: 1;
+    --cap: 24px;
+    --hit: 88%;
+    padding: 12px 8px;
+    gap: 8px;
+    border-radius: 19px;
+  }
+  .rail-heading { font-size: 14px; gap: 4px; }
+  .rail-heading .icon { display: none; }
+  .rail-key { padding-inline: 0; font-size: 11px; }
+  .runway { border-radius: 12px; }
+  .cue span { font-size: 12px; }
+  .with-rail:not(.private) .stage { justify-content: center; }
+  .with-rail:not(.private) .art { max-width: none; }
+  .with-rail:not(.private) .pet { height: min(31vh, 48vw); }
+  .with-rail:not(.private) .decor { display: none; }
+  .with-rail .bubble { font-size: 14px; padding: 0 12px; white-space: nowrap; }
+  .with-rail .bubble .icon { display: none; }
+  .with-rail .training { grid-column: 1 / 3; margin-top: 16px; }
+  .with-rail .status { font-size: 26px; }
+  .with-rail #remaining { font-size: 20px; }
+  .mode button { padding: 7px 15px; font-size: 14px; }
+  body:not(.private) .readout:has(.mode:not([hidden])) { height: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet .head, .pet .arm, .shirt-star { translate: none; rotate: none; scale: none; }
+}

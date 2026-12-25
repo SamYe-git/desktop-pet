@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffF8EF">
+  <link rel="icon" href="data:,">
+  <title>节奏桌宠</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- 小图标都是这里画的。下方用 <use> 引用，不需要加载图标库。 -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="icon-star" viewBox="0 0 40 40">
+        <path d="M17 5Q20 0 23 5L27 12L36 14Q41 15 37 20L31 26L32 34Q33 39 28 37L20 33L12 37Q7 39 8 34L9 26L3 20Q-1 15 4 14L13 12Z" fill="currentColor" stroke="none"/>
+        <path d="M20 19c-4-5-11 1 0 8 11-7 4-13 0-8Z" fill="#fff9ef" stroke="none"/>
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="4"/>
+        <path d="M8 3v4m8-4v4M3 10h18m-12.3 5.4 2.3 2.3 4.4-4.4"/>
+      </symbol>
+      <symbol id="icon-fire" viewBox="0 0 24 24">
+        <path d="M12 22a8 8 0 0 1-8-8.2c0-2.5 1.3-5.3 3.4-7.1 0 1.9.6 3.1 1.7 3.9C11.3 8 12 4.8 11.9 2c4 2.4 8.2 7.5 8.2 11.9A8 8 0 0 1 12 22Z"/>
+        <path d="M9.4 21.5c-1.8-2.4-.7-5.1 2.8-8.2.1 2.4 4.6 4.2 2.5 8.2"/>
+      </symbol>
+      <symbol id="icon-eye-off" viewBox="0 0 24 24">
+        <path d="m3 3 18 18M10 5.3A12 12 0 0 1 22 12a18 18 0 0 1-3.3 4.2M6.2 6.5A15.6 15.6 0 0 0 2 12q5.8 9.4 14 6.2M10 10a3 3 0 0 0 4 4"/>
+      </symbol>
+      <symbol id="icon-heart" viewBox="0 0 24 24">
+        <path d="M12 21C-8 9 6-2 12 6c6-8 20 3 0 15Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></symbol>
+      <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14m-6.5-6.5L12 19l6.5-6.5"/></symbol>
+      <symbol id="icon-repeat" viewBox="0 0 24 24">
+        <path d="M3 11V9a4 4 0 0 1 4-4h13m-4-4 4 4-4 4m5 4v2a4 4 0 0 1-4 4H4m4 4-4-4 4-4"/>
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M5 5q0-4 3.5-2L21 10q3.2 2 0 4L8.5 21Q5 23 5 19Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24">
+        <g fill="currentColor" stroke="none"><rect x="5" y="3" width="5" height="18" rx="2"/><rect x="14" y="3" width="5" height="18" rx="2"/></g>
+      </symbol>
+      <symbol id="icon-stop" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="icon-note" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none" d="M8 5.6q0-1.5 1.5-1.8L20 1.7q1.7-.3 1.7 1.4v12.6c0 4.5-8.3 5.7-8.3 1.5 0-2.3 2.9-4 6-3.5V7L10.3 9v9c0 4.4-8.3 5.8-8.3 1.4 0-2.2 2.7-4 6-3.5Z"/>
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+      <symbol id="icon-tap" viewBox="0 0 24 24">
+        <path d="M8.3 12V6a1.7 1.7 0 0 1 3.4 0v5.4-1.3c0-2 3.3-2 3.3 0v1.6c0-2.2 3.2-2 3.2-.1v1.5c0-2 3-1.7 3 .1v2.3C21.2 20 19 22 15 22h-1.6a7 7 0 0 1-5.8-3.2l-3.3-4.4C3 12.8 5 10.7 6.6 12l1.7 1.6ZM4.6 7.6a5.6 5.6 0 1 1 10.9-1.9"/>
+      </symbol>
+      <symbol id="icon-speaker" viewBox="0 0 24 24">
+        <path d="M3 9h3l5-4q1-.8 1 .6v12.8q0 1.4-1 .6l-5-4H3Q2 15 2 14v-4q0-1 1-1Zm13-.5a5 5 0 0 1 0 7M19.1 5a10 10 0 0 1 0 14"/>
+      </symbol>
+      <symbol id="icon-mute" viewBox="0 0 24 24">
+        <path d="M3 9h3l5-4q1-.8 1 .6v12.8q0 1.4-1 .6l-5-4H3Q2 15 2 14v-4q0-1 1-1Zm13 .5 5 5m0-5-5 5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <h1 class="brand">
+      <svg class="icon"><use href="#icon-star"/></svg>
+      <span id="petName"></span><span class="brand-sub">节奏桌宠</span>
+    </h1>
+    <div class="records">
+      <span><svg class="icon"><use href="#icon-calendar"/></svg>今日完成 <b id="todayCount">0</b> 次</span>
+      <span><svg class="icon"><use href="#icon-fire"/></svg>连续打卡 <b id="streak">0</b> 天</span>
+    </div>
+    <label class="privacy">
+      <svg class="icon"><use href="#icon-eye-off"/></svg>
+      <span>隐私模式</span>
+      <input id="privacy" type="checkbox" role="switch" aria-label="隐私模式" autocomplete="off">
+    </label>
+  </header>
+
+  <main>
+    <div class="workout">
+    <!-- 以后做透明窗口时，可以单独保留这块舞台和下方的进度条。 -->
+    <section class="stage" aria-label="节奏伙伴">
+      <div class="bubble">
+        <span id="message" aria-live="polite">准备好了吗？</span>
+        <svg class="icon"><use href="#icon-heart"/></svg>
+      </div>
+      <div class="pet idle" id="pet">
+        <!-- 按参考图重绘，白色轮廓也跟着人物运动，背景仍然是透明的。 -->
+        <svg viewBox="0 0 520 344" class="art" aria-hidden="true">
+          <defs>
+            <path id="spark" d="M0-18Q2-2 14 0Q2 2 0 18Q-2 2-14 0Q-2-2 0-18Z"/>
+            <!-- 同一条线画两次，底层粗白线做贴纸边缘，上层细黑线勾轮廓。 -->
+            <path id="face" d="M126 47C78 44 39 71 37 117C35 163 69 205 129 207C182 209 218 163 216 113C215 74 183 45 126 47Z"/>
+            <path id="ears" d="M47 143C31 126 3 131 2 154C0 188 39 204 58 174ZM202 145C222 125 251 131 254 152C259 185 229 205 197 176Z"/>
+            <g id="tufts" fill="none">
+              <path d="M125 47Q105 29 75 26M123 47Q100 32 74 39M122 47Q99 39 73 46M118 47Q98 44 75 53"/>
+              <path d="M126 47Q155 21 184 18M129 47Q157 28 185 30M130 47Q159 34 186 41M134 47Q165 40 194 53"/>
+            </g>
+            <g id="pupil">
+              <path d="M-16 1C-15-11-7-19 3-18C13-17 18-6 16 4C14 14 7 19-3 18C-13 17-18 10-16 1Z" fill="#fffefa"/>
+              <path d="M-11 2C-9-11 1-15 9-8C18 0 10 13-1 12C-8 12-12 9-11 2Z" fill="#101014" stroke="none"/>
+              <path d="M-2 0C-2-4 5-5 6-2C8 3 3 5-1 3Z" fill="#fff" stroke="none"/>
+            </g>
+            <path id="shirt" d="M88 201Q125 193 165 201L176 267Q134 283 75 270L78 242Z"/>
+            <path id="sleeve" d="M94 201Q78 193 55 244Q61 248 73 249L97 225Z"/>
+            <path id="hand" d="M60 243L55 259C44 262 40 276 49 282C58 289 71 284 71 273L70 265L76 246Z"/>
+            <path id="shorts" d="M80 263L78 290Q96 297 124 293L127 285L131 294Q152 298 174 290L171 260Z"/>
+            <path id="sock" d="M92 278L96 315L116 314L116 278Z"/>
+            <path id="shoe" d="M118 309Q101 302 90 307Q74 309 75 321Q87 328 120 324Z"/>
+          </defs>
+
+          <g class="decor" stroke-linecap="round">
+            <g fill="#ffc751" stroke="#ffc751" stroke-width="3" stroke-linejoin="round">
+              <use href="#spark" transform="translate(65 188) scale(.87)"/>
+              <use href="#spark" transform="translate(432 62)"/>
+              <use href="#spark" transform="translate(458 80) scale(.43)"/>
+            </g>
+            <g fill="#ff9078" color="#ff9078">
+              <use href="#icon-note" x="45" y="55" width="44" height="44" transform="rotate(-15 67 77)"/>
+              <path transform="translate(470 135) rotate(14)" d="M0-16q0-4 4-2c2 2 6 3 9 4q6 2 4 8c-4-2-8-3-12-3V9C5 21-15 22-15 12q0-9 15-9Z"/>
+            </g>
+            <circle cx="96" cy="244" r="4.8" fill="#ffc0a3"/>
+            <circle cx="98" cy="38" r="4" fill="#ffcf77"/>
+            <circle cx="485" cy="193" r="4.5" fill="#ffd279"/>
+          </g>
+          <ellipse class="shadow" cx="260" cy="324" rx="99" ry="13" fill="#cd8356" opacity=".2"/>
+
+          <!-- 跟拍、跳跃和呼吸各占一层，彼此不会覆盖对方的变换。 -->
+          <g class="groove">
+            <g class="jump">
+              <g transform="translate(132 0)" stroke="#141216" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <g class="breath">
+                  <!-- 所有白边都放在人物背后，关节交叠的地方就不会出现白缝。 -->
+                  <g class="rim">
+                    <g id="leg-border"><g class="leg"><use href="#sock"/><use href="#shoe"/></g></g>
+                    <use href="#leg-border" transform="translate(255 0) scale(-1 1)"/>
+                    <g class="body">
+                      <use href="#shorts"/><use href="#shirt"/>
+                      <g id="arm-border"><g class="arm"><use href="#hand"/><use href="#sleeve"/></g></g>
+                      <use href="#arm-border" transform="translate(255 0) scale(-1 1)"/>
+                    </g>
+                    <g class="head">
+                      <use href="#ears"/><use href="#face"/>
+                      <g class="hair"><use href="#tufts" stroke-width="8"/></g>
+                    </g>
+                  </g>
+
+                  <!-- 只画左边，用镜像得到右边的手脚。 -->
+                  <g id="leg">
+                    <g class="leg">
+                      <use href="#sock" fill="#ffd4bd"/>
+                      <use href="#shoe" fill="#e74b36"/>
+                      <path d="M77 317Q87 320 118 318L119 324Q86 328 75 321Z" fill="white" stroke-width="3"/>
+                      <path d="M91 308l3 4m5-5 3 4" stroke="white" stroke-width="3"/>
+                    </g>
+                  </g>
+                  <use href="#leg" transform="translate(255 0) scale(-1 1)"/>
+                  <g class="body">
+                    <use href="#shorts" fill="#45445d"/>
+                    <path d="M127 285l1-7" fill="none"/>
+                    <g id="left-arm">
+                      <g class="arm">
+                        <use href="#hand" fill="#ffd4bd"/>
+                        <path d="M70 270Q61 263 60 274" fill="none" stroke-width="3.2"/>
+                        <use href="#sleeve" fill="#cf4230"/>
+                      </g>
+                    </g>
+                    <use href="#left-arm" transform="translate(255 0) scale(-1 1)"/>
+                    <use href="#shirt" fill="#cf4230" stroke="none"/>
+                    <path d="M88 218Q78 238 75 270Q134 283 176 267Q176 245 165 221" fill="none"/>
+                    <path d="M109 199C114 219 152 222 150 199" fill="#ffd4bd"/>
+                    <path class="shirt-star" d="M125 238L132 247L144 248L135 256L138 267L126 262L115 268L116 257L107 250L118 248Z" fill="#ffcc50" stroke-width="3.5"/>
+                  </g>
+
+                  <!-- 头和耳朵保持圆润。头发单独一组，伸展时会跟着竖起来。 -->
+                  <g class="head" fill="#ffd3bb">
+                    <use href="#ears"/>
+                    <path d="M21 163Q25 151 47 162M33 166Q34 160 39 160M207 160Q221 145 240 151M222 151Q229 152 232 159" fill="none" stroke-width="3.6"/>
+                    <use href="#face" stroke-width="4.5"/>
+                    <g class="hair">
+                      <use href="#tufts" stroke="#0f0e11" stroke-width="4.7"/>
+                    </g>
+                    <path d="M117 91Q128 64 125 47Q134 62 135 86M127 47Q143 61 146 83M129 47Q149 58 158 84" fill="none"/>
+                    <path d="M94 72Q100 63 111 68M151 67Q160 63 169 69" fill="none" stroke-width="3.3"/>
+
+                    <g class="eyes">
+                      <use href="#pupil" transform="translate(105 106) rotate(9)"/>
+                      <use href="#pupil" transform="translate(162 106) rotate(-10) scale(.94 1)"/>
+                    </g>
+                    <path class="sleepy-eyes" d="M90 108Q103 125 119 107M147 108Q161 124 176 107" fill="none" stroke-width="5"/>
+                    <path class="happy-eyes" d="M89 108Q104 87 119 108M148 108Q162 87 177 108" fill="none" stroke-width="5"/>
+                    <path d="M116 121Q108 129 107 138M152 121Q161 131 160 138" fill="none"/>
+                    <path d="M130 107C110 118 124 143 142 135Q150 131 151 122" stroke="none"/>
+                    <path d="M130 107C106 117 123 145 143 136Q153 131 152 121L149 118C147 136 130 139 123 127Q118 117 130 107Z" fill="#141216" stroke="none"/>
+                    <!-- 嘟嘴和笑脸分别用两组线条，切换时不用改变路径。 -->
+                    <g class="lips" fill="#ff7f8c" stroke-width="3.6">
+                      <path d="M124 167C119 156 128 144 137 154C148 141 157 163 146 168Z"/>
+                      <path d="M132 166C120 161 119 179 130 184C143 190 155 179 146 169Q141 164 136 168Z"/>
+                      <path d="M130 165Q136 166 138 172" fill="none"/>
+                    </g>
+                    <g class="smile">
+                      <path d="M111 151Q132 158 155 151C153 191 115 192 111 151Z" fill="#6e252b"/>
+                      <path d="M117 169Q133 159 149 169Q133 193 117 169Z" fill="#ff8290" stroke-width="3"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="training" aria-label="训练控制">
+      <div class="readout">
+        <div class="mode" id="mode" hidden>
+          <div role="group" aria-label="训练方式">
+            <button id="follow" aria-pressed="true"><svg class="icon"><use href="#icon-note"/></svg>自动跟拍</button>
+            <button id="fixed" aria-pressed="false">固定训练</button>
+          </div>
+          <small id="modeHint"></small>
+        </div>
+        <div class="plan" id="plan">
+          <span><i class="badge up"><svg class="icon"><use href="#icon-up"/></svg></i>收紧 <b id="contractSeconds"></b> 秒</span>
+          <span><i class="badge down"><svg class="icon"><use href="#icon-down"/></svg></i>放松 <b id="relaxSeconds"></b> 秒</span>
+          <span><i class="badge loop"><svg class="icon"><use href="#icon-repeat"/></svg></i>共 <b id="reps"></b> 次</span>
+        </div>
+        <div class="status" id="status" hidden>
+          <strong id="action" aria-live="polite"></strong>
+          <span id="remaining"></span>
+        </div>
+        <progress id="progress" max="1" value="0" aria-label="进度" hidden></progress>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="start" disabled>
+          <svg class="icon"><use href="#icon-play"/></svg><span>开始训练</span>
+        </button>
+        <button class="primary" id="pause" aria-label="暂停" hidden>
+          <svg class="icon"><use href="#icon-pause"/></svg><span>暂停</span>
+        </button>
+        <button id="end" aria-label="结束" hidden>
+          <svg class="icon"><use href="#icon-stop"/></svg><span>结束</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 每个色块表示一次收紧。播放时间决定色块的位置，不需要按键接住它。 -->
+    <aside id="beatRail" hidden aria-label="动作预告">
+      <div class="rail-heading">
+        <span><svg class="icon"><use href="#icon-note"/></svg>跟拍</span>
+        <time id="timeLeft">01:00</time>
+      </div>
+      <div class="runway" aria-hidden="true">
+        <div id="fallingNotes"></div>
+        <div class="hit-line"></div>
+      </div>
+      <div class="rail-key"><span>触线收紧</span><span>空档放松</span></div>
+    </aside>
+    </div>
+
+    <!-- 在线曲目与本地音频共用同一个播放器和识拍流程。 -->
+    <section class="player" aria-label="音乐和节拍">
+      <audio id="audio" loop preload="metadata"></audio>
+      <div class="track">
+        <button id="choose" aria-haspopup="dialog" title="搜索或导入音乐" disabled>
+          <span class="tile"><svg class="icon"><use href="#icon-search"/></svg></span>
+          <span class="track-info">
+            <strong id="filename">搜索音乐</strong>
+            <span id="fileHint" aria-live="polite">在线播放 · 自动识拍</span>
+          </span>
+        </button>
+        <button class="listen" id="listen" aria-label="播放音乐" disabled>
+          <svg class="icon"><use href="#icon-play"/></svg>
+        </button>
+      </div>
+      <div class="tempo">
+        <span class="speed"><b id="bpm"></b> BPM
+          <span id="beatLights" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </span>
+        <button id="tap" title="跟着音乐连续点 4 下" disabled>
+          <svg class="icon"><use href="#icon-tap"/></svg><span>打拍定速</span>
+        </button>
+      </div>
+      <div class="volume">
+        <button id="mute" aria-label="静音"><svg class="icon"><use href="#icon-speaker"/></svg></button>
+        <input id="volume" type="range" aria-label="音量" min="0" max="1" step="0.01">
+      </div>
+    </section>
+    <p id="notice" role="alert" hidden></p>
+  </main>
+
+  <!-- 曲库目录只读一次，输入的关键词在本机筛选，点击播放后才加载对应音频。 -->
+  <dialog id="library" aria-labelledby="libraryTitle">
+    <header class="library-head">
+      <h2 id="libraryTitle">选择音乐</h2>
+      <button id="noMusic" hidden>取消选曲</button>
+      <button id="closeLibrary" aria-label="关闭音乐库"><svg class="icon"><use href="#icon-close"/></svg></button>
+    </header>
+    <form id="searchForm" role="search">
+      <label class="search-field">
+        <svg class="icon"><use href="#icon-search"/></svg>
+        <input type="search" id="query" aria-label="搜索歌名或风格" placeholder="搜索歌名或风格" autocomplete="off" maxlength="100" autofocus>
+      </label>
+      <button type="submit" id="search">搜索</button>
+    </form>
+    <div class="genres" id="genres" role="group" aria-label="音乐分类">
+      <button data-tag="">推荐</button>
+      <button data-tag="电子">电子</button>
+      <button data-tag="轻快">轻快</button>
+      <button data-tag="鼓点">鼓点</button>
+      <button data-tag="嘻哈">嘻哈</button>
+      <button data-tag="舒缓">舒缓</button>
+    </div>
+    <p id="searchStatus" role="status"></p>
+    <div class="library-body" id="songList">
+      <section id="localSection" hidden>
+        <h3>本地曲库</h3>
+        <div id="localTracks"></div>
+      </section>
+      <section id="onlineSection">
+        <h3 id="onlineHeading">FreePD 在线曲库</h3>
+        <div id="onlineTracks"></div>
+        <button id="showMore" hidden>显示更多</button>
+      </section>
+    </div>
+    <footer class="library-footer">
+      <input id="file" type="file" accept="audio/*,video/mp4" multiple hidden>
+      <button id="import" title="本地文件只在浏览器里分析，不会上传"><svg class="icon"><use href="#icon-add"/></svg>导入音乐或 MP4</button>
+      <span>仅在本机读取声音</span>
+    </footer>
+  </dialog>
+</body>
+</html>
