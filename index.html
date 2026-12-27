@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
-<body>
+<body class="with-rail">
   <!-- 小图标都是这里画的。下方用 <use> 引用，不需要加载图标库。 -->
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -83,7 +83,6 @@
 
   <main>
     <div class="workout">
-    <!-- 以后做透明窗口时，可以单独保留这块舞台和下方的进度条。 -->
     <section class="stage" aria-label="节奏伙伴">
       <div class="bubble">
         <span id="message" aria-live="polite">准备好了吗？</span>
@@ -218,19 +217,7 @@
 
     <section class="training" aria-label="训练控制">
       <div class="readout">
-        <div class="mode" id="mode" hidden>
-          <div role="group" aria-label="训练方式">
-            <button id="follow" aria-pressed="true"><svg class="icon"><use href="#icon-note"/></svg>自动跟拍</button>
-            <button id="fixed" aria-pressed="false">固定训练</button>
-          </div>
-          <small id="modeHint"></small>
-        </div>
-        <div class="plan" id="plan">
-          <span><i class="badge up"><svg class="icon"><use href="#icon-up"/></svg></i>收紧 <b id="contractSeconds"></b> 秒</span>
-          <span><i class="badge down"><svg class="icon"><use href="#icon-down"/></svg></i>放松 <b id="relaxSeconds"></b> 秒</span>
-          <span><i class="badge loop"><svg class="icon"><use href="#icon-repeat"/></svg></i>共 <b id="reps"></b> 次</span>
-        </div>
-        <div class="status" id="status" hidden>
+        <div class="status" id="status">
           <strong id="action" aria-live="polite"></strong>
           <span id="remaining"></span>
         </div>
@@ -251,42 +238,22 @@
     </section>
 
     <!-- 每个色块表示一次收紧。播放时间决定色块的位置，不需要按键接住它。 -->
-    <aside id="beatRail" hidden aria-label="动作预告">
+    <aside id="beatRail" aria-label="动作预告">
       <div class="rail-heading">
-        <span><svg class="icon"><use href="#icon-note"/></svg>跟拍</span>
-        <time id="timeLeft">01:00</time>
+        <span><svg class="icon"><use href="#icon-note"/></svg><b id="level">跟练</b></span>
+        <time id="timeLeft">01:23</time>
       </div>
       <div class="runway" aria-hidden="true">
         <div id="fallingNotes"></div>
         <div class="hit-line"></div>
       </div>
-      <div class="rail-key"><span>触线收紧</span><span>空档放松</span></div>
+      <div class="rail-key"><span id="railAction">触线夹住</span><span>空档放松</span></div>
     </aside>
     </div>
 
-    <!-- 在线曲目与本地音频共用同一个播放器和识拍流程。 -->
-    <section class="player" aria-label="音乐和节拍">
-      <audio id="audio" loop preload="metadata"></audio>
-      <div class="track">
-        <button id="choose" aria-haspopup="dialog" title="搜索或导入音乐" disabled>
-          <span class="tile"><svg class="icon"><use href="#icon-search"/></svg></span>
-          <span class="track-info">
-            <strong id="filename">搜索音乐</strong>
-            <span id="fileHint" aria-live="polite">在线播放 · 自动识拍</span>
-          </span>
-        </button>
-        <button class="listen" id="listen" aria-label="播放音乐" disabled>
-          <svg class="icon"><use href="#icon-play"/></svg>
-        </button>
-      </div>
-      <div class="tempo">
-        <span class="speed"><b id="bpm"></b> BPM
-          <span id="beatLights" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </span>
-        <button id="tap" title="跟着音乐连续点 4 下" disabled>
-          <svg class="icon"><use href="#icon-tap"/></svg><span>打拍定速</span>
-        </button>
-      </div>
+    <section class="player" aria-label="跟练音量">
+      <audio id="audio" preload="auto"></audio>
+      <strong id="trackTitle"></strong>
       <div class="volume">
         <button id="mute" aria-label="静音"><svg class="icon"><use href="#icon-speaker"/></svg></button>
         <input id="volume" type="range" aria-label="音量" min="0" max="1" step="0.01">
@@ -295,45 +262,6 @@
     <p id="notice" role="alert" hidden></p>
   </main>
 
-  <!-- 曲库目录只读一次，输入的关键词在本机筛选，点击播放后才加载对应音频。 -->
-  <dialog id="library" aria-labelledby="libraryTitle">
-    <header class="library-head">
-      <h2 id="libraryTitle">选择音乐</h2>
-      <button id="noMusic" hidden>取消选曲</button>
-      <button id="closeLibrary" aria-label="关闭音乐库"><svg class="icon"><use href="#icon-close"/></svg></button>
-    </header>
-    <form id="searchForm" role="search">
-      <label class="search-field">
-        <svg class="icon"><use href="#icon-search"/></svg>
-        <input type="search" id="query" aria-label="搜索歌名或风格" placeholder="搜索歌名或风格" autocomplete="off" maxlength="100" autofocus>
-      </label>
-      <button type="submit" id="search">搜索</button>
-    </form>
-    <div class="genres" id="genres" role="group" aria-label="音乐分类">
-      <button data-tag="">推荐</button>
-      <button data-tag="电子">电子</button>
-      <button data-tag="轻快">轻快</button>
-      <button data-tag="鼓点">鼓点</button>
-      <button data-tag="嘻哈">嘻哈</button>
-      <button data-tag="舒缓">舒缓</button>
-    </div>
-    <p id="searchStatus" role="status"></p>
-    <div class="library-body" id="songList">
-      <section id="localSection" hidden>
-        <h3>本地曲库</h3>
-        <div id="localTracks"></div>
-      </section>
-      <section id="onlineSection">
-        <h3 id="onlineHeading">FreePD 在线曲库</h3>
-        <div id="onlineTracks"></div>
-        <button id="showMore" hidden>显示更多</button>
-      </section>
-    </div>
-    <footer class="library-footer">
-      <input id="file" type="file" accept="audio/*,video/mp4" multiple hidden>
-      <button id="import" title="本地文件只在浏览器里分析，不会上传"><svg class="icon"><use href="#icon-add"/></svg>导入音乐或 MP4</button>
-      <span>仅在本机读取声音</span>
-    </footer>
-  </dialog>
+
 </body>
 </html>

@@ -522,173 +522,7 @@ progress::-moz-progress-bar { border-radius: 8px; background: var(--accent); }
   .groove { transform: none; }
 }
 
-/* 原生 dialog 会管理焦点和 Esc 键。搜索框与底部提示保持可见，歌曲列表单独滚动。 */
-#library {
-  width: min(520px, calc(100vw - 28px));
-  max-height: min(690px, 88svh);
-  color: var(--ink);
-  background: #fffdf8;
-  padding: 24px;
-  border: 1px solid #f5e5d7;
-  border-radius: 26px;
-  box-shadow: 0 20px 80px #59361f28;
-}
-#library[open] { display: flex; flex-direction: column; }
-#library::backdrop { background: #4a2e203b; backdrop-filter: blur(5px); }
-.library-head, #searchForm, .search-field, .song {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.library-head h2 { margin: 0 auto 0 0; font-size: 22px; }
-#closeLibrary {
-  background: #f7eee5;
-  color: var(--soft-ink);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 20px;
-}
-#noMusic { font-size: 14px; color: var(--soft-ink); }
-#searchForm { padding: 20px 0 14px; gap: 10px; }
-.search-field {
-  flex: 1;
-  min-width: 0;
-  height: 45px;
-  border-radius: 14px;
-  padding: 0 13px;
-  border: 1px solid #e6d7c9;
-  background: white;
-  color: var(--muted);
-  font-size: 19px;
-  gap: 9px;
-}
-.search-field:focus-within { border-color: #fc855e; box-shadow: 0 0 0 3px #ff815919; }
-#query {
-  width: 100%;
-  min-width: 0;
-  color: var(--ink);
-  background: none;
-  border: none;
-  outline: none;
-  padding: 0;
-  font-size: 16px;
-  cursor: text;
-}
-#search {
-  height: 45px;
-  font-size: 15px;
-  font-weight: 650;
-  padding: 0 16px;
-  border-radius: 14px;
-  background: #e85b37;
-  color: white;
-}
-#search:disabled { opacity: .6; }
-.library-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; }
-.library-body :focus-visible { outline-offset: 1px; }
-/* 点按风格即可筛选，避免要求用户记住英文曲名。 */
-.genres, .library-footer { display: flex; align-items: center; gap: 8px; }
-.genres { flex-wrap: wrap; padding: 2px 0 8px; }
-.genres button {
-  padding: 6px 15px;
-  border-radius: 20px;
-  background: #f8efe6;
-  font-size: 14px;
-  color: var(--soft-ink);
-  font-weight: 550;
-}
-.genres button[aria-pressed="true"] { background: #ffe1cf; color: #b64221; }
-.library-body h3 {
-  margin: 14px 0 3px;
-  font-weight: 600;
-  color: var(--soft-ink);
-  font-size: 14px;
-}
-.library-body small, #searchStatus, .library-footer {
-  font-size: 13px;
-  color: #866859;
-}
-#searchStatus { margin: 5px 0; }
-#searchStatus:empty { display: none; }
-.song { padding: 11px 0; gap: 10px; }
-.song + .song { border-top: 1px solid var(--line); }
-.song > span { flex: 1; min-width: 0; }
-.song strong, .song small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.song strong { font-size: 15px; font-weight: 600; }
-.song button {
-  padding: 8px 16px;
-  font-weight: 600;
-  font-size: 14px;
-  border-radius: 12px;
-  color: #b64221;
-  background: #ffede2;
-}
-.genres button:hover, .song button:hover { background: #ffe5d5; }
-.library-footer {
-  margin-top: 15px;
-  padding-top: 16px;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-}
-#import, #showMore { font-size: 14px; font-weight: 600; color: #b64221; gap: 5px; }
-#import .icon { font-size: 18px; }
-#showMore { width: 100%; padding: 12px; }
-#showMore:hover, #import:hover, #noMusic:hover { text-decoration: underline; }
-#start:disabled { opacity: .7; }
-@media (max-width: 520px) {
-  #library { padding: 17px; }
-  .library-head h2 { font-size: 19px; }
-  #search { padding-inline: 12px; font-size: 14px; }
-  .genres { gap: 5px; }
-  .genres button { flex: 1; font-size: 13px; padding-inline: 4px; }
-  .song { gap: 7px; }
-  .song button { padding: 8px 13px; }
-  .search-field { padding-inline: 8px; gap: 5px; }
-  .library-footer { font-size: 12px; }
-}
-@media (max-width: 350px) {
-  .library-footer span { display: none; }
-  .genres button { flex-basis: 28%; }
-}
-
-/* 跟拍与固定训练共用一套播放器、人物和按钮。只有跟拍训练进行中才占用右侧轨道。 */
 .workout { width: 100%; }
-.mode { text-align: center; }
-.mode > div {
-  display: inline-flex;
-  padding: 4px;
-  background: #f5eadf;
-  border-radius: 30px;
-}
-.mode button {
-  padding: 7px 20px;
-  color: var(--soft-ink);
-  font-size: 15px;
-  font-weight: 600;
-  border-radius: 26px;
-  line-height: 1.4;
-}
-.mode button[aria-pressed="true"] {
-  background: #fffcf7;
-  color: #d54e2a;
-  box-shadow: 0 2px 5px #98694b21;
-}
-.mode small { display: block; color: var(--soft-ink); font-size: 13px; margin-top: 5px; }
-body:not(.private) .readout:has(.mode:not([hidden])) { height: 90px; }
-.speed { position: relative; min-width: 5.8em; white-space: nowrap; text-align: center; }
-#beatLights {
-  display: flex;
-  gap: 4px;
-  justify-content: center;
-  position: absolute;
-  left: 0;
-  bottom: -5px;
-  width: 100%;
-}
-#beatLights i { height: 5px; flex: 1; background: #f0dfd1; border-radius: 8px; }
-#beatLights i.on { background: var(--accent); box-shadow: 0 0 6px #fb814d54; }
-#beatLights:not(.playing) { visibility: hidden; }
 
 /* 落拍时脚底保持在原处，头和手向下点，星星同时亮起。
    rotate、translate 和 scale 独立于上面控制收紧/放松的 transform。 */
@@ -757,23 +591,6 @@ body.with-rail:not(.private) .workout {
   position: absolute;
   inset: 0 0 calc(100% - var(--hit)) 0;
   overflow: visible;
-}
-.rail-tick {
-  position: absolute;
-  left: 9%;
-  width: 82%;
-  height: 1px;
-  background: #e7cdaf;
-}
-.rail-tick::before {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 100%;
-  background: #dcb996;
-  top: -2px;
-  left: -2px;
 }
 .cue {
   --note: #fc7749;
@@ -874,3 +691,18 @@ body.with-rail:not(.private) .workout {
 @media (prefers-reduced-motion: reduce) {
   .pet .head, .pet .arm, .shirt-star { translate: none; rotate: none; scale: none; }
 }
+
+/* 三段的颜色对应原片，块尾长度由剩余时间决定。 */
+.cue[data-level="1"] { --note: #ffca50; }
+.cue[data-level="2"] { --note: #ff93a4; }
+.cue[data-level="3"] { --note: #59e0cf; }
+.cue::before {
+  opacity: .75;
+  background: repeating-linear-gradient(0deg, transparent 0 6px, #ffffff52 6px 8px), var(--note);
+}
+.cue.hold::before { border-top: 4px solid #75483577; }
+#beatRail.strike { --lane-color: #ff593d; }
+#beatRail.strike .runway { background: linear-gradient(#fff6eb, #ffdfbb); }
+body:not([data-phase="contract"]) #railAction { color: #267562; }
+.player { margin-top: 24px; padding-block: 10px; }
+.paused .pet * { animation-play-state: paused; }

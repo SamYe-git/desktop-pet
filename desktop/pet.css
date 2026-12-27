@@ -1,0 +1,51 @@
+/* 窗口上方可拖动，所有按钮都保留点击能力。 */
+#pet-tools {
+  position: fixed; inset: 0 0 auto; height: 40px; z-index: 20;
+  display: flex; align-items: center; justify-content: end; gap: 6px;
+  padding: 5px 12px; -webkit-app-region: drag; user-select: none;
+}
+#pet-tools button {
+  -webkit-app-region: no-drag; background: #fff9ef; color: #754835;
+  border: 1px solid #ebd9ca; border-radius: 18px; padding: 3px 12px;
+  font-size: 13px; font-weight: 600; height: 28px;
+}
+#pet-tools #pet-quit { font-size: 19px; width: 28px; padding: 0; }
+#pet-tools button:hover { background: #ffe1ce; }
+.panel body { padding-top: 40px; border-radius: 20px; }
+.panel #pet-tools { background: #fff7ed; border-radius: 20px 20px 0 0; }
+.panel .topbar { padding-top: 4px; }
+
+/* 透明桌宠模式只保留人物、进度和悬停控件，不改变网页的隐私开关。 */
+.mini body { background: transparent; overflow: hidden; user-select: none; }
+.mini .topbar, .mini .decor, .mini .bubble, .mini .player, .mini #notice,
+.mini #plan, .mini #status, .mini .actions span { display: none; }
+.mini body main { padding: 0; display: block; }
+.mini body.with-rail:not(.private) .workout { grid-template-columns: 206px 118px; grid-template-rows: 231px 64px; }
+.mini .stage { height: 222px; padding-top: 38px; }
+.mini body .workout .stage #pet { height: 180px; width: 100%; -webkit-app-region: drag; }
+.mini #pet .art { max-width: none; margin-left: 50%; transform: translateX(-50%); }
+.mini body .workout .training { position: relative; margin: 0; }
+.mini body .workout .training .readout { width: 130px; height: 12px; }
+.mini #progress { margin: 0; height: 6px; }
+.mini body .training .actions { position: absolute; top: 14px; gap: 10px; }
+.mini .actions button { width: 40px !important; height: 40px; box-shadow: none; }
+.mini #pet-tools { justify-content: center; }
+.mini #pet-tools, .mini body .workout .actions {
+  opacity: 0; transition: opacity .16s; pointer-events: none;
+}
+.mini body:is(:hover,:has(:focus-visible)) #pet-tools,
+.mini body:is(:hover,:has(:focus-visible)) .workout .actions { opacity: 1; pointer-events: auto; }
+.mini body.with-rail:not(.private) .training { grid-column: 1; }
+.mini #beatRail {
+  grid-row: 1 / 3;
+  margin: 40px 7px 4px 0;
+  padding: 9px 7px;
+  gap: 6px;
+  --cap: 21px;
+  border-radius: 17px;
+}
+.mini .rail-heading { font-size: 12px; padding-inline: 2px; }
+.mini .rail-key { justify-content: center; font-size: 13px; }
+.mini .rail-key span:last-child { display: none; }
+.mini #pet { overflow: clip visible; }
+.mini body #notice:not([hidden]) { display: block; position: fixed; bottom: 0; background: #fff; }
