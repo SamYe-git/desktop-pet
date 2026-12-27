@@ -225,6 +225,10 @@
       </div>
 
       <div class="actions">
+        <button id="nextTrack" disabled aria-label="切换歌曲">
+          <b id="miniTitle"></b>
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6H17L13 2M18 14H3L7 18"/></svg>
+        </button>
         <button class="primary" id="start" disabled>
           <svg class="icon"><use href="#icon-play"/></svg><span>开始训练</span>
         </button>
@@ -251,9 +255,9 @@
     </aside>
     </div>
 
-    <section class="player" aria-label="跟练音量">
+    <section class="player" aria-label="跟练曲目和音量">
       <audio id="audio" preload="auto"></audio>
-      <strong id="trackTitle"></strong>
+      <div id="tracks" role="group" aria-label="选择跟练曲目"></div>
       <div class="volume">
         <button id="mute" aria-label="静音"><svg class="icon"><use href="#icon-speaker"/></svg></button>
         <input id="volume" type="range" aria-label="音量" min="0" max="1" step="0.01">

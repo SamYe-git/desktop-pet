@@ -49,3 +49,22 @@
 .mini .rail-key span:last-child { display: none; }
 .mini #pet { overflow: clip visible; }
 .mini body #notice:not([hidden]) { display: block; position: fixed; bottom: 0; background: #fff; }
+
+/* 初次打开时就能找到播放按钮，训练中仍然自动隐藏控件。 */
+.mini body[data-phase="idle"]:not(.private) .workout .actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mini body:not(.private) .actions #nextTrack {
+  display: inline-flex;
+  width: auto !important;
+  height: 35px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 13px;
+  letter-spacing: 0;
+  background: #fff8ea;
+  color: #713a23;
+  border: 1px solid #e8cbb6;
+}
+.mini .actions #nextTrack:enabled:hover { background: #ffe2ce; }

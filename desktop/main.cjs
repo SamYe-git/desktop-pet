@@ -3,7 +3,9 @@ const { app, BrowserWindow, protocol, ipcMain, screen, Menu } = require('electro
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
-app.setName('小洞');
+const {pet, tracks} = require('../config.json');
+app.setName(pet.name);
+// 沿用旧版存储路径和协议，让升级后的桌面版能继续读取打卡记录。
 app.setPath('userData', path.join(app.getPath('appData'), 'XiaodongPet'));
 protocol.registerSchemesAsPrivileged([{
   scheme: 'xiaodong', privileges: { standard: true, secure: true, supportFetchAPI: true }
@@ -15,8 +17,7 @@ const files = new Map([
   ['/config.json', 'application/json'], ['/style.css', 'text/css'],
   ['/desktop/pet.css', 'text/css']
 ]);
-const track = require('../config.json').file;
-files.set('/' + encodeURIComponent(track), 'video/mp4');
+for (const {file} of tracks) files.set('/' + encodeURIComponent(file), 'video/mp4');
 const page = 'xiaodong://pet/index.html';
 let win;
 let mini = true;
@@ -75,9 +76,9 @@ else {
       if (action === 'ready') win.show();
     });
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { label: '小洞', submenu: [
+      { label: pet.name, submenu: [
         { label: '切换桌宠和完整窗口', accelerator: 'CmdOrCtrl+Shift+P', click: switchView },
-        { role: 'hide' }, { role: 'quit', label: '退出小洞' }
+        { role: 'hide' }, { role: 'quit', label: '退出' + pet.name }
       ] },
       { role: 'editMenu' }
     ]));

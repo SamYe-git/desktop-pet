@@ -6,6 +6,10 @@ const pet = byId("pet");
 const progress = byId("progress");
 const rail = byId("beatRail");
 let config, cues, frame;
+let trackIndex = 0;
+const nextTrack = byId("nextTrack");
+const tracks = byId("tracks");
+const TRACK_KEY = "rhythm-pet:track";
 let running = false;
 let recorded = false;
 
@@ -26,15 +30,58 @@ async function init() {
     config = await response.json();
     setText("petName", config.pet.name);
     document.title = config.pet.name + " · 节奏桌宠";
-    setText("trackTitle", config.title);
+
     audio.volume = config.volume;
     showVolume();
     showRecords();
-    cues = config.cuesMs.map(([start, end], i) => {
+    config.tracks.forEach(({title, cuesMs}, index) => {
+      const button = document.createElement("button");
+      button.textContent = title;
+      button.title = title + " · " + cuesMs.length + " 次";
+      button.onclick = () => selectTrack(index);
+      tracks.append(button);
+    });
+    let saved;
+    try { saved = localStorage.getItem(TRACK_KEY); } catch {}
+    selectTrack(Math.max(0, config.tracks.findIndex(t => t.file === saved)));
+  } catch (error) {
+    console.error(error);
+    notify("无法加载跟练配置。");
+  }
+}
+
+function lockTracks(locked) {
+  nextTrack.disabled = locked;
+  for (const button of tracks.children) button.disabled = locked;
+}
+
+nextTrack.onclick = () => selectTrack((trackIndex + 1) % config.tracks.length);
+
+async function selectTrack(index) {
+  if (running) return;
+  lockTracks(true);
+  byId("start").disabled = true;
+  setButton(byId("start"), "play", "开始训练");
+  notify("");
+  trackIndex = index;
+  const track = config.tracks[index];
+  const next = config.tracks[(index + 1) % config.tracks.length];
+  setText("miniTitle", track.title);
+  nextTrack.title = "切换到《" + next.title + "》";
+  nextTrack.setAttribute("aria-label", "当前曲目" + track.title + "，" + nextTrack.title);
+  Array.from(tracks.children).forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+  if (audio.src) {
+    URL.revokeObjectURL(audio.src);
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  byId("fallingNotes").replaceChildren();
+  try {
+    cues = track.cuesMs.map(([start, end], i) => {
       const node = document.createElement("div");
       const kind = end - start > 1000 ? "hold" : end - start < 450 ? "quick" : "normal";
       node.className = "cue " + kind;
-      node.dataset.level = i < 13 ? 1 : i < 27 ? 2 : 3;
+      node.dataset.level = track.levelStarts.filter(first => first <= i + 1).length;
       const label = document.createElement("span");
       label.textContent = kind === "hold" ? "长夹" : kind === "quick" ? "快夹" : "夹住";
       node.append(label);
@@ -42,23 +89,28 @@ async function init() {
       byId("fallingNotes").append(node);
       return { start, end, node };
     });
+    render();
     // 桌面协议也使用本地 Blob，方便播放、暂停和从头重播。
-    const media = await fetch("./" + encodeURIComponent(config.file));
+    const media = await fetch("./" + encodeURIComponent(track.file));
     if (!media.ok) throw Error("没有找到跟练视频");
     audio.src = URL.createObjectURL(await media.blob());
   } catch (error) {
     console.error(error);
-    notify("无法加载跟练，请检查 config.json 和原始 MP4 文件。");
+    lockTracks(false);
+    notify("无法加载《" + track.title + "》，请重试或切换曲目。");
   }
 }
 
 audio.addEventListener("loadedmetadata", () => {
+  lockTracks(false);
   if (!(audio.duration * 1000 >= cues.at(-1).end)) return notify("视频与动作时间表不匹配。");
+  try { localStorage.setItem(TRACK_KEY, config.tracks[trackIndex].file); } catch {}
   byId("start").disabled = false;
   render();
 });
 audio.addEventListener("error", () => {
   if (running) stop(false);
+  lockTracks(false);
   byId("start").disabled = true;
   notify("无法播放跟练视频，请检查 MP4 文件。");
 });
@@ -118,6 +170,8 @@ function tick() {
 function updateControls() {
   const paused = running && audio.paused;
   document.body.classList.toggle("paused", paused);
+  lockTracks(running);
+  nextTrack.hidden = running;
   byId("start").hidden = running;
   byId("pause").hidden = byId("end").hidden = !running;
   setButton(byId("pause"), paused ? "play" : "pause", paused ? "继续" : "暂停");
@@ -190,7 +244,7 @@ byId("volume").addEventListener("input", (event) => {
 });
 byId("mute").addEventListener("click", () => {
   if (audio.volume === 0) {
-    audio.volume = config.music.volume || 0.5;
+    audio.volume = config.volume || 0.5;
     audio.muted = false;
   } else {
     audio.muted = !audio.muted;

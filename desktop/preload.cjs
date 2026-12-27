@@ -9,7 +9,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const quit = document.createElement('button');
   quit.id = 'pet-quit';
   quit.textContent = '×';
-  quit.title = '退出小洞';
+  quit.title = '退出大耳朵图图';
   quit.setAttribute('aria-label', quit.title);
   tools.append(toggle, quit);
   document.body.append(tools);
@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (mini) document.querySelector('dialog[open]')?.close();
     root.className = mini ? 'mini' : 'panel';
     toggle.textContent = mini ? '展开' : '收起为桌宠';
-    toggle.title = mini ? '展开选歌和训练面板' : '回到透明桌宠';
+    toggle.title = mini ? '展开训练面板，调节音量或查看打卡' : '回到透明桌宠';
   }
   setView(true);
   toggle.onclick = () => ipcRenderer.send('pet:action', 'toggle');

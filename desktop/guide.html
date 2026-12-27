@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大耳朵图图 · Mac 使用指南</title>
+<style>
+* {box-sizing:border-box}
+:root {--ink:#38271f;--yellow:#ffda56;--coral:#ff805a;--mint:#89dfc5}
+body {min-height:100vh;display:grid;align-items:center;margin:0;color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:48px 30px 54px}
+#logo :is(.decor,.shadow,.rim,.sleepy-eyes,.happy-eyes,.smile) {display:none}
+.wall {position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main {width:100%;min-width:0;position:relative;margin:auto;max-width:750px;background:white;border:2px solid;box-shadow:7px 7px var(--ink);padding:0 clamp(24px,4vw,48px)}
+main::before {content:"";position:absolute;top:-16px;left:calc(50% - 68px);width:136px;height:32px;background:repeating-linear-gradient(115deg,#ffda56e8 0 9px,#ffe87be8 9px 13px);transform:rotate(-4deg)}
+h1,h2,p {margin:0}
+header,section,footer {display:flex;align-items:center}
+header {padding:34px 0 25px;gap:18px;border-bottom:3px solid}
+.brand {flex:none;width:96px;height:96px;transform:rotate(-7deg)}
+h1 {font-size:clamp(32px,4vw,46px);font-weight:900;line-height:1.2;letter-spacing:.035em}
+header p,footer {font-size:14px;color:#705343}
+header p {margin-top:7px}
+.stamp {margin-left:auto;transform:rotate(6deg);white-space:nowrap;text-align:center;font-weight:800;letter-spacing:.08em;line-height:1.5}
+.stamp svg {display:block;width:96px;height:13px;margin-top:2px}
+section {gap:20px;padding:23px 0}
+section+section {border-top:1.5px dashed #b99d84}
+.num {flex:0 0 42px;line-height:40px;text-align:center;background:var(--yellow);font-size:24px;font-weight:900;border:2px solid;box-shadow:3px 3px;transform:rotate(-5deg);align-self:flex-start}
+section:nth-child(2) .num {background:#ffac95;transform:rotate(4deg)}
+section:nth-child(3) .num {background:var(--mint)}
+h2 {font-size:20px;font-weight:800;line-height:1.45;margin-bottom:6px;text-wrap:balance}
+section p {color:#563d32}
+.pic {width:59px;flex:none;transform:rotate(5deg)}
+aside {padding:20px 0 17px;border-top:2px solid;font-size:14px;color:#674b3b}
+aside h2 {color:var(--ink);font-size:16px}
+mark {color:inherit;background:linear-gradient(transparent 60%,#ffe484 60%)}
+a {color:#a23619;text-underline-offset:3px;white-space:nowrap}
+footer {gap:9px;border-top:1px solid #e5d5c2;padding:15px 0 21px;font-size:13px}
+footer svg {width:18px;flex:none}
+@media(max-width:720px){
+  body {padding:34px 19px}
+  main {padding:0 19px;box-shadow:4px 4px}
+  .stamp,.pic {display:none}
+  .brand {width:66px;height:66px}
+  header {gap:10px;padding:28px 0 16px}
+  h1 {font-size:clamp(22px,7vw,32px)}
+  header p {font-size:12px;line-height:1.4}
+  section {gap:13px;padding:18px 0;font-size:15px}
+  .num {flex-basis:30px;line-height:28px;font-size:18px;box-shadow:2px 2px}
+  h2 {font-size:17px}
+}
+@media print {body{padding:0;background:white}.wall,main::before{display:none}main{box-shadow:none;border:0}}
+</style>
+<svg class="wall" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<g id="logo" transform="translate(-260 -172)">
+<!-- ICON -->
+</g>
+<path id="guide-star" d="M0-16Q2-2 13 0Q2 2 0 16Q-2 2-13 0Q-2-2 0-16" stroke="#60382c" stroke-width="1.8" stroke-linejoin="round"/>
+<pattern id="stickers" patternUnits="userSpaceOnUse" width="310" height="348" x="-15" y="-28">
+  <use href="#logo" transform="translate(83 95) rotate(-12) scale(.46)"/>
+  <use href="#logo" transform="translate(230 100) rotate(10) scale(.34)"/>
+  <use href="#logo" transform="translate(65 265) rotate(9) scale(.35)"/>
+  <use href="#logo" transform="translate(220 257) rotate(-8) scale(.45)"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#stickers)" opacity=".86"/>
+</svg>
+<main>
+<header>
+<svg class="brand" viewBox="-160 -160 320 320" aria-hidden="true"><use href="#logo"/></svg>
+<div><h1>大耳朵图图</h1><p>适用于 Apple 芯片 Mac · macOS 13 或更新版本</p></div>
+<div class="stamp">使用指南<svg viewBox="0 0 96 13" aria-hidden="true"><path d="M3 9Q16 1 25 6T47 6T69 6T93 5" stroke="#ff714d" fill="none" stroke-linecap="round" stroke-width="5"/></svg></div>
+</header>
+<article>
+<section><span class="num">1</span><div><h2>把图图拖进「应用程序」</h2><p>在访达里，把同一文件夹中的「大耳朵图图」拖到侧栏的「应用程序」，再双击打开。图图会出现在桌面右下角，拖动它就能换位置。</p></div>
+<svg class="pic" viewBox="0 0 64 64" fill="#ffda56" stroke="#38271f" stroke-width="2.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 51V12H24L31 19H54V51Z" fill="#ff9b64"/><path d="M10 37V23H49V37" fill="white"/><path d="M5 52L12 28H60L53 52Z"/><path d="M31 45L36 34L41 45M30 41H43" fill="none" stroke-linecap="round"/></svg>
+</section>
+<section><span class="num">2</span><div><h2>点歌名换曲，点 ▶ 开始</h2><p>小窗里点歌名切换《百鸟朝凤》和《雨爱》。色块触线就夹住，块尾到线时放松。中途想换歌，先点「结束」。</p></div>
+<svg class="pic" viewBox="0 0 64 64" stroke="#38271f" stroke-width="2.8" fill="#ff9474" stroke-linejoin="round" aria-hidden="true"><path d="M9 19L49 8V43H42V22L16 29V49H9Z"/><ellipse cx="10" cy="50" rx="9" ry="7"/><ellipse cx="42" cy="44" rx="10" ry="7"/><use href="#guide-star" fill="#ffda56" transform="translate(27 38) scale(.51)"/></svg>
+</section>
+<section><span class="num">3</span><div><h2>移入鼠标，随时暂停或结束</h2><p>点「展开」调音量、看打卡或开启隐私模式。点「收起为桌宠」回到小窗，点右上角 × 退出。</p></div>
+<svg class="pic" viewBox="0 0 64 64" fill="#89dfc5" stroke="#38271f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 16L54 33L39 37L50 51L41 57L31 41L21 51Z"/><path d="M7 5L11 10M2 21L10 20M21 4L20 9M32 12L37 7" fill="none"/></svg>
+</section>
+</article>
+<aside><h2><mark>如果 Mac 提示无法验证应用</mark></h2>
+<p>这个版本尚未经过 Apple 公证。仅当你确认来源可信、文件未被改动时，点「完成」，前往「系统设置」→「隐私与安全性」，找到大耳朵图图，选择「仍要打开」。如果提示会损坏电脑，请停止安装。<a href="https://support.apple.com/zh-cn/102445">查看 Apple 说明 ↗</a></p></aside>
+<footer><svg viewBox="-15 -17 30 34" aria-hidden="true"><use href="#guide-star" fill="#ffda56"/></svg>点屏幕左上角的  →「关于本机」，即可查看芯片和系统版本。</footer>
+</main>
+</html>
